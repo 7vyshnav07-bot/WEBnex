@@ -1,69 +1,32 @@
-import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, Check, Code2, LayoutDashboard, ShieldCheck, Zap } from "lucide-react";
+import { demoProjects, faqs, packages, services } from "@/lib/content";
 
 export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+  return <main id="main-content">
+    <section className="hero"><div className="shell hero-grid"><div>
+      <div className="eyebrow"><span className="eyebrow-dot" /> Independent web studio · India</div>
+      <h1>Your business deserves <span>more</span> than just social media.</h1>
+      <p className="hero-copy">We help small businesses build a professional online presence with thoughtful, responsive websites that make it easier for customers to find you and take the next step.</p>
+      <div className="hero-actions"><Link className="button" href="/request">Get your website <ArrowUpRight size={15} /></Link><Link className="text-link" href="/work">View concept work <ArrowRight size={14} /></Link></div>
+      <div className="hero-note"><div className="avatar-stack"><span>W</span><span>D</span><span>+</span></div><span><strong>Small team, direct collaboration</strong><br />A clear plan from first conversation to handover.</span></div>
+    </div><div className="hero-art" aria-label="Illustration of a responsive business website"><div className="orb" /><div className="browser"><div className="browser-top"><i /><i /><i /><span className="browser-url" /></div><div className="mock-site"><div className="mock-nav"><span className="mock-logo">FIELD & FORM</span><span>Our story &nbsp; Services &nbsp; Contact</span><button>LET’S TALK ↗</button></div><div className="mock-content"><div><div className="mock-label">GARDENS, MADE PERSONAL</div><div className="mock-title">A little more <span>green.</span></div><div className="mock-copy">Thoughtful gardens shaped around the way you live.</div><span className="mock-cta">Discover our approach →</span></div><div className="mock-photo" /></div></div></div><div className="floating-card one"><span className="float-icon"><LayoutDashboard size={15} /></span><span><strong>Made for every screen</strong><small>Clear on mobile, too</small></span></div><div className="floating-card two"><span className="float-icon"><Zap size={15} /></span><span><strong>Ready to grow</strong><small>Built with care</small></span><span className="float-pill">LIVE READY</span></div></div></div>
+    </section>
+
+    <section className="section white"><div className="shell"><div className="section-head"><div><div className="section-kicker">Ways we can help</div><h2 className="section-title">A website that works<br />for the way you work.</h2></div><p className="section-copy">From a simple first site to a more involved online store, we help you choose the right starting point and build what your business needs.</p></div><div className="services-grid">{services.slice(0,6).map((service) => { const Icon = service.icon; return <article className="service-card" key={service.title}><span className="service-icon"><Icon size={18} /></span><h3>{service.title}</h3><p>{service.description}</p><div className="service-foot"><span>{service.price}</span><Link href="/request" aria-label={`Request ${service.title}`}>Explore ↗</Link></div></article>; })}</div><div style={{ textAlign: "center", marginTop: 25 }}><Link className="text-link" href="/services">Explore all services <ArrowRight size={14} /></Link></div></div></section>
+
+    <section className="section"><div className="shell split"><div className="why-art"><div className="why-panel"><small>YOUR PROJECT, AT A GLANCE</small><strong>A clear path from idea to launch.</strong><div className="progress-line"><span /></div><div style={{ display: "flex", justifyContent: "space-between", marginTop: 8, color: "#8994a5", fontSize: 8 }}><span>Planning</span><span>Design</span><span>Build</span><span>Launch</span></div></div><div style={{ position: "absolute", zIndex: 2, right: 18, bottom: 22, borderRadius: 11, background: "white", padding: "12px 15px", boxShadow: "0 10px 30px #27365418", fontSize: 9, color: "#6e7b8d" }}><strong style={{ color: "#17243a", display: "block", fontSize: 11 }}>People first, always</strong>Thoughtful details and a real conversation.</div></div><div><div className="section-kicker">Why work with us</div><h2 className="section-title">Good work starts with listening.</h2><p className="section-copy" style={{ marginTop: 15 }}>We are a small two-person studio. You speak directly with the people planning and building your site, with a practical process and clear decisions along the way.</p><div className="check-list"><div className="check-item"><span className="check-mark"><Check size={14} /></span><div><b>Scope you can understand</b><p>We put the deliverables, assumptions, and costs in writing before development begins.</p></div></div><div className="check-item"><span className="check-mark"><ShieldCheck size={14} /></span><div><b>Care in the details</b><p>Responsive layouts, accessible patterns, and supported tools are part of how we build.</p></div></div><div className="check-item"><span className="check-mark"><Code2 size={14} /></span><div><b>A useful handover</b><p>We explain what you own, how to access your site, and what support is available next.</p></div></div></div></div></div></section>
+
+    <section className="section dark"><div className="shell"><div className="section-head"><div><div className="section-kicker" style={{ color: "var(--lime)" }}>A collaborative process</div><h2 className="section-title">No mystery. Just good<br />work, step by step.</h2></div><p className="section-copy" style={{ color: "#a9b4c5" }}>We agree on the important details early, keep you involved at the right moments, and make the handover part of the job.</p></div><div className="process-grid">{[["01", "Understand", "We learn about your business, audience, and what you need the website to do."], ["02", "Plan the scope", "You receive a clear proposal covering pages, features, timing, and project terms."], ["03", "Design & build", "We shape the experience, share review points, and build the agreed website."], ["04", "Review & hand over", "We walk through the finished site, confirm the handover, and discuss ongoing care."]].map(([number, title, description]) => <article className="process-card" key={number}><span className="step-no">{number} / 04</span><h3>{title}</h3><p>{description}</p></article>)}</div></div></section>
+
+    <section className="section white"><div className="shell"><div className="section-head"><div><div className="section-kicker">Selected concepts</div><h2 className="section-title">A glimpse of the care<br />we bring to a project.</h2></div><p className="section-copy">These are visual sample concepts for our studio. They are demos, not client projects or claims of completed work.</p></div><div className="work-grid">{demoProjects.map((project) => <article className="work-card" key={project.name}><div className={`work-thumb ${project.color}`}><span className="demo-tag">DEMO CONCEPT</span><span className="thumb-window" /><span className="thumb-copy">{project.name === "Field & Form" ? <>A little<br />more green.</> : <>A table<br />to gather.</>}<small>Thoughtful places, made personal.</small></span></div><div className="work-meta"><div><h3>{project.name}</h3><p>{project.type} · {project.description}</p></div><Link href="/work" aria-label={`About ${project.name} demo concept`}><ArrowUpRight size={15} /></Link></div></article>)}</div><Link className="work-link" href="/work">See how we approach a project <ArrowRight size={14} /></Link></div></section>
+
+    <section className="section"><div className="shell"><div className="section-head"><div><div className="section-kicker">Straightforward starting points</div><h2 className="section-title">Know where you stand.</h2></div><p className="section-copy">Indicative project pricing in INR. Final scope, third-party costs, and payment milestones are confirmed in a written proposal.</p></div><div className="pricing-grid">{packages.map((pack) => <article key={pack.name} className={`price-card${pack.featured ? " featured" : ""}`}>{pack.featured && <span className="popular">MOST REQUESTED</span>}<h3>{pack.name} website</h3><p>{pack.note}</p><div className="price">{pack.price}<small>{pack.price === "Custom" ? "" : " / project"}</small></div><ul className="price-list">{pack.features.map((feature) => <li key={feature}><Check size={13} />{feature}</li>)}</ul><Link className={`button${pack.featured ? "" : " outline"}`} href="/request">Discuss your project <ArrowUpRight size={14} /></Link></article>)}</div><div className="pricing-note">Paid plugins, stock assets, and payment provider fees are separate unless stated in your proposal.</div></div></section>
+
+    <section className="section white"><div className="shell"><div className="section-head"><div><div className="section-kicker">A few useful answers</div><h2 className="section-title">Before we get started.</h2></div><Link className="text-link" href="/contact#faq">More FAQs <ArrowRight size={14} /></Link></div><div className="faq-list">{faqs.slice(0,4).map((faq) => <article className="faq-item" key={faq.question}><h3>{faq.question}</h3><p>{faq.answer}</p></article>)}</div></div></section>
+
+    <section className="section" style={{ paddingTop: 36 }}><div className="shell"><div className="contact-band"><div><h2>Let’s make your next step a little clearer.</h2><p>Tell us what you have in mind. We’ll take a look and get back to you.</p></div><Link className="button light" href="/request">Tell us about your project <ArrowUpRight size={14} /></Link></div></div></section>
+  </main>;
 }
+
+
