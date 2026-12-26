@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { contactMessageSchema } from "@/lib/contact-schema";
+import { buildContactEmail } from "@/lib/contact-email";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -34,19 +35,13 @@ export async function POST(request: NextRequest) {
   const to = process.env.BUSINESS_EMAIL ?? process.env.NEXT_PUBLIC_BUSINESS_EMAIL ?? "7vyshnav07@gmail.com";
   if (!apiKey || !from || !to) return NextResponse.json({ error: "Email delivery is not configured yet. Please use the email address shown on the contact page." }, { status: 503 });
 
-  const data = result.data;
-  const subject = data.kind === "quote"
-    ? `Website project enquiry — ${data.businessName.replace(/[\r\n\t]+/g, " ").slice(0, 120)}`
-    : `Website contact query from ${data.name.replace(/[\r\n\t]+/g, " ").slice(0, 100)}`;
-  const text = data.kind === "quote"
-    ? ["Website project enquiry", "", `Name: ${data.name}`, `Business: ${data.businessName}`, `Reply email: ${data.email}`, `Phone / WhatsApp: ${data.phone}`, `Category: ${data.category}`, `Website type: ${data.websiteType}`, `Pages: ${data.pages.length ? data.pages.join(", ") : "To be discussed"}`, `Features: ${data.features.length ? data.features.join(", ") : "To be discussed"}`, `Budget: ${data.budget}`, `Preferred timing: ${data.timeline}`, `Existing website: ${data.existingWebsite || "None"}`, `Reference websites: ${data.references || "None"}`, `Preferred contact: ${data.contactMethod}`, "", "About the business:", data.description, "", "Additional requirements:", data.additionalDetails || "None"].join("\n")
-    : [`Name: ${data.name}`, `Reply email: ${data.email}`, "", "Query:", data.message].join("\n");
+  const message = buildContactEmail(result.data);
 
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [to], reply_to: data.email, subject, text }),
+      body: JSON.stringify({ from, to: [to], reply_to: result.data.email, ...message }),
       signal: AbortSignal.timeout(8_000),
       cache: "no-store",
     });
