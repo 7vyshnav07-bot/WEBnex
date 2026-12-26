@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { contactMessageSchema } from "@/lib/contact-schema";
-import { buildContactEmail } from "@/lib/contact-email";
+import { buildClientConfirmationEmail, buildContactEmail } from "@/lib/contact-email";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,6 +36,7 @@ export async function POST(request: NextRequest) {
   if (!apiKey || !from || !to) return NextResponse.json({ error: "Email delivery is not configured yet. Please use the email address shown on the contact page." }, { status: 503 });
 
   const message = buildContactEmail(result.data);
+  const confirmation = buildClientConfirmationEmail(result.data, to);
 
   try {
     const response = await fetch("https://api.resend.com/emails", {
@@ -49,7 +50,21 @@ export async function POST(request: NextRequest) {
       console.error("Contact email provider rejected a message", { status: response.status });
       return NextResponse.json({ error: "We couldn’t send your message right now. Please try again or email us directly." }, { status: 502 });
     }
-    return NextResponse.json({ ok: true });
+    let confirmationSent = false;
+    try {
+      const confirmationResponse = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from, to: [result.data.email], reply_to: to, ...confirmation }),
+        signal: AbortSignal.timeout(8_000),
+        cache: "no-store",
+      });
+      confirmationSent = confirmationResponse.ok;
+      if (!confirmationResponse.ok) console.error("Client confirmation email was rejected", { status: confirmationResponse.status });
+    } catch {
+      console.error("Client confirmation email request failed");
+    }
+    return NextResponse.json({ ok: true, confirmationSent });
   } catch {
     console.error("Contact email provider request failed");
     return NextResponse.json({ error: "We couldn’t send your message right now. Please try again or email us directly." }, { status: 502 });
