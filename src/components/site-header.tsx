@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import Image from "next/image";
 
 const links = [
   ["Services", "/services"],
@@ -20,7 +21,7 @@ export function SiteHeader() {
       <div className="topbar"><div className="shell topbar-inner"><span><em>●</em> &nbsp;A small studio for ambitious local businesses</span><span>Thoughtful websites. Clear process. Built to last.</span></div></div>
       <header className="header">
         <div className="shell header-inner">
-          <Link className="brand" href="/" aria-label="WEBnex home"><span className="brand-mark">W.</span><span>WEBnex<small>Independent web studio</small></span></Link>
+          <Link className="brand brand-image" href="/" aria-label="WEBnex home"><span className="brand-logo-window"><Image src="/webnex-corporate-logo.png" alt="WEBnex Web Development Solutions" width={1774} height={887} priority /></span></Link>
           <nav id="main-navigation" className={`nav-links${open ? " open" : ""}`} aria-label="Main navigation">
             {links.map(([label, href]) => <Link key={href} href={href} onClick={() => setOpen(false)}>{label}</Link>)}
           </nav>
