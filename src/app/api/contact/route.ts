@@ -4,6 +4,28 @@ import { buildClientConfirmationEmail, buildContactEmail } from "@/lib/contact-e
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+const maxBodyBytes = 12_000;
+
+async function readLimitedBody(request: NextRequest) {
+  const reader = request.body?.getReader();
+  if (!reader) return { text: "", tooLarge: false };
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > maxBodyBytes) {
+      await reader.cancel();
+      return { text: "", tooLarge: true };
+    }
+    chunks.push(value);
+  }
+  const body = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { body.set(chunk, offset); offset += chunk.byteLength; }
+  return { text: new TextDecoder("utf-8", { fatal: true }).decode(body), tooLarge: false };
+}
 
 export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin");
@@ -12,22 +34,25 @@ export async function POST(request: NextRequest) {
   if (!originHost || originHost !== request.headers.get("host")) {
     return NextResponse.json({ error: "This request could not be verified." }, { status: 403 });
   }
-  if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
+  if (request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase() !== "application/json") {
     return NextResponse.json({ error: "Unsupported request format." }, { status: 415 });
   }
   const contentLength = Number(request.headers.get("content-length") ?? 0);
-  if (contentLength > 12_000) return NextResponse.json({ error: "Message is too large." }, { status: 413 });
+  if (contentLength > maxBodyBytes) return NextResponse.json({ error: "Message is too large." }, { status: 413 });
 
   let body: unknown;
   try {
-    const raw = await request.text();
-    if (new TextEncoder().encode(raw).byteLength > 12_000) return NextResponse.json({ error: "Message is too large." }, { status: 413 });
-    body = JSON.parse(raw);
+    const raw = await readLimitedBody(request);
+    if (raw.tooLarge) return NextResponse.json({ error: "Message is too large." }, { status: 413 });
+    body = JSON.parse(raw.text);
   } catch {
     return NextResponse.json({ error: "Please check the form and try again." }, { status: 400 });
   }
   const result = contactMessageSchema.safeParse(body);
-  if (!result.success) return NextResponse.json({ error: "Please check the form fields and try again." }, { status: 400 });
+  if (!result.success) {
+    const containsCodeOrCommand = result.error.issues.some((issue) => issue.message === "Remove code, markup, or commands and try again.");
+    return NextResponse.json({ error: containsCodeOrCommand ? "Please remove code, markup, or commands from the form and try again." : "Please check the form fields and try again." }, { status: 400 });
+  }
   if (result.data.website) return NextResponse.json({ ok: true });
 
   const apiKey = process.env.RESEND_API_KEY;

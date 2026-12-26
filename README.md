@@ -33,6 +33,13 @@ Requirements: Node.js 22 or newer.
 
 Email forms show a configuration error until the Resend variables are set correctly. The website does not save form submissions. Resend handles email delivery and keeps its own provider records under its service policies.
 
+## Form security
+
+- The server checks same-origin requests and JSON content type, streams at most 12 KB per submission, validates every field, and rejects markup, script/template fragments, common shell commands, SQL injection patterns, and control characters.
+- User content is HTML-escaped in both branded email templates and is never evaluated as code or inserted into a command.
+- A honeypot field filters basic bots. Before launch, add a Vercel Firewall rate-limit rule for `/api/contact` to limit repeated requests without adding a database.
+- These checks reduce common injection and spam attempts; no public form can guarantee that every malicious request is blocked.
+
 ## Environment variables
 
 | Variable | Purpose |
