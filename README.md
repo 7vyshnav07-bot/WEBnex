@@ -5,7 +5,7 @@ A stateless, Vercel-ready agency website. No application database or server-side
 ## Website
 
 - Home, About, Services, Portfolio concepts, Pricing, Contact, and Request pages.
-- Responsive dark design, an in-page light/dark mode switch, SEO metadata, sitemap, robots rules, and security headers.
+- Responsive dark design, SEO metadata, sitemap, robots rules, and security headers.
 - Contact queries and project requests are sent to the configured business inbox through Resend. Clients also receive a matching branded confirmation email.
 - Portfolio concepts are labelled as demos. There are no invented clients, testimonials, or results.
 
